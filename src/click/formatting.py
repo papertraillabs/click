@@ -7,6 +7,7 @@ from gettext import gettext as _
 from ._base_utils import _split_opt
 from ._compat import term_len
 
+
 # Can force a width.  This is used by the test system
 FORCED_WIDTH: int | None = None
 
@@ -138,8 +139,10 @@ class HelpFormatter:
         indent_increment: int = 2,
         width: int | None = None,
         max_width: int | None = None,
+        options_column_width: int | None = None,
     ) -> None:
         self.indent_increment = indent_increment
+        self.options_column_width = options_column_width
         if max_width is None:
             max_width = 80
         if width is None:
@@ -254,7 +257,10 @@ class HelpFormatter:
         if len(widths) != 2:
             raise TypeError("Expected two columns for definition list")
 
-        first_col = min(widths[0], col_max) + col_spacing
+        if self.options_column_width is not None:
+            first_col = self.options_column_width + col_spacing
+        else:
+            first_col = min(widths[0], col_max) + col_spacing
 
         for first, second in iter_rows(rows, len(widths)):
             self.write(f"{'':>{self.current_indent}}{first}")

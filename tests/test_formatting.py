@@ -199,6 +199,32 @@ def test_formatting_usage_error_metavar_bad_arg(runner):
     ]
 
 
+def test_options_column_width(runner):
+    @click.command(context_settings={"options_column_width": 40})
+    @click.option("--long-option-name", help="Short help.")
+    def cli():
+        pass
+
+    result = runner.invoke(cli, ["--help"])
+    assert not result.exception
+
+    # Compare with default behavior or assert exact spacing
+    # Default options_column_width usually computes col max + spacing (30 max + 2 spacing = 32 col start).
+    # With options_column_width=40, first_col should be 40 + col_spacing (2) = 42 chars before second col.
+    lines = result.output.splitlines()
+    option_line = [l for l in lines if "--long-option-name" in l][0]
+    # Indent (2 spaces) + '--long-option-name' (18 chars) + padding spaces to reach column 42 + 'Short help.'
+    # Let's verify exact distance between start of '--long-option-name' and 'Short help.'
+    opt_idx = option_line.index("--long-option-name")
+    help_idx = option_line.index("Short help.")
+    # first_col in HelpFormatter.write_dl is options_column_width + col_spacing (2) = 42.
+    # The row writes `{'':>{current_indent}}{first}{padding}{second}`.
+    # current_indent is 2, first is '--long-option-name' (length 18).
+    # The absolute index of help_idx is current_indent (2) + first_col (42) = 44.
+    # Thus help_idx - opt_idx = 44 - 2 = 42.
+    assert help_idx - opt_idx == 42
+
+
 def test_formatting_usage_error_nested(runner):
     @click.group()
     def cmd():

@@ -388,6 +388,7 @@ class Context:
         token_normalize_func: t.Callable[[str], str] | None = None,
         color: bool | None = None,
         show_default: bool | None = None,
+        options_column_width: int | None = None,
     ) -> None:
         #: the parent context or `None` if none exists.
         self.parent = parent
@@ -463,6 +464,9 @@ class Context:
         #:
         #: .. versionadded:: 3.0
         self.allow_interspersed_args = allow_interspersed_args
+
+        #: The width of the options column in help output.
+        self.options_column_width = options_column_width
 
         if ignore_unknown_options is None:
             ignore_unknown_options = command.ignore_unknown_options
@@ -657,7 +661,9 @@ class Context:
             Added the :attr:`formatter_class` attribute.
         """
         return self.formatter_class(
-            width=self.terminal_width, max_width=self.max_content_width
+            width=self.terminal_width,
+            max_width=self.max_content_width,
+            options_column_width=self.options_column_width,
         )
 
     def with_resource(self, context_manager: AbstractContextManager[V]) -> V:
